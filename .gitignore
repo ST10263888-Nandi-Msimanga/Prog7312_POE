@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.csproj.user
+wwwroot/lib/
+node_modules/
+App_Data/attachments/*
+!App_Data/.gitkeep

@@ -1,0 +1,201 @@
+@model MunicipalServicesMvc.ViewModels.IssueCreateViewModel
+@using MunicipalServicesMvc.Models
+
+@{
+    ViewData["Title"] = "Report an Issue";
+}
+
+<style>
+/* ===== Board shell ===== */
+.form-board{
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffffcc;
+  backdrop-filter: saturate(120%) blur(2px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.06);
+  overflow: hidden;
+}
+.form-board__head{
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf1f5;
+  background: linear-gradient(180deg,#f9fbff,#f4f7fc);
+}
+.form-board__head h3{
+  margin: 0;
+}
+.form-board__body{
+  padding: 18px;
+}
+
+/* ===== Grid for fields ===== */
+.form-grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@@media (min-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===== Controls ===== */
+.form-group{
+  display: flex; flex-direction: column; gap: 6px;
+}
+.form-group label{
+  font-weight: 600;
+}
+.form-control{
+  width: 100%; padding: 10px 12px;
+  border: 1px solid #dfe3ea; border-radius: 10px;
+  transition: box-shadow .15s ease, border-color .15s ease;
+  background: #fff;
+}
+.form-control:focus{
+  outline: none;
+  border-color: #c7defe;
+  box-shadow: 0 0 0 3px rgba(37,140,251,.18);
+}
+textarea.form-control{ resize: vertical; min-height: 120px; }
+
+/* ===== Alerts & validation ===== */
+.alert.success{
+  background: #e9f7ef;
+  border: 1px solid #b7ebc6;
+  color: #14532d;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.validation-summary-errors{
+  background: #fff3f3;
+  border: 1px solid #ffd1d1;
+  color: #7f1d1d;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.text-danger{ color:#c0392b; }
+
+/* ===== Buttons ===== */
+.actions{
+  display: flex; gap: 10px; align-items: center; margin-top: 6px;
+}
+.btn{
+  padding: 10px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid #1f2937; background: #111827; color: #fff;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.12); background:#0b1220; }
+.btn:focus-visible{ outline: none; box-shadow: 0 0 0 3px rgba(37,140,251,.28); }
+
+.btn.secondary{
+  background: #f1f5f9; color:#111827; border-color:#d1d5db;
+}
+.btn.secondary:hover{ background:#e5e9f0; }
+
+/* Right align Start Tour on larger screens */
+.actions .push-right{ margin-left: auto; }
+
+/* Attachment helper */
+.helper{
+  font-size: .85rem; color:#6b7280;
+}
+</style>
+
+<div class="form-board">
+    <div class="form-board__head">
+        <h3 data-intro="Use this form to submit an issue to your municipality.">Report an Issue</h3>
+    </div>
+
+    <div class="form-board__body">
+     
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert success">@TempData["Success"]</div>
+        }
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div id="grpTitle" class="form-group" data-intro="Give your issue a short, clear title.">
+                    <label asp-for="Title"></label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g., Pothole on Main Street" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div id="grpLoc" class="form-group" data-intro="Provide a precise location.">
+                    <label asp-for="Location"></label>
+                    <input asp-for="Location" class="form-control" placeholder="e.g., Corner of Main & 5th, near the clinic" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div id="grpCat" class="form-group" data-intro="Choose the best category.">
+                    <label asp-for="Category"></label>
+                    <select asp-for="Category" class="form-control"
+                            asp-items="Html.GetEnumSelectList<IssueCategory>()">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+
+                <div id="grpDesc" class="form-group span-2" data-intro="Describe what happened and where.">
+                    <label asp-for="Description"></label>
+                    <textarea asp-for="Description" rows="6" class="form-control" placeholder="Briefly describe the issue..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div id="grpAttach" class="form-group span-2" data-intro="Attach photos or documents to support your report.">
+                    <label>Attachments (optional)</label>
+                    <input type="file" name="Attachments" multiple
+                        accept=".png,.jpg,.jpeg,.pdf,.doc,.docx" class="form-control" />
+                    <div class="helper">Accepted: PNG, JPG, PDF, DOC/DOCX (max 10MB each).</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btnSubmit" class="btn" type="submit" data-intro="Submit your report to the municipality.">
+                    Submit
+                </button>
+                <a class="btn secondary" href="@Url.Action("Index","Home")">Back</a>
+                <button class="btn push-right" id="startCreateTour" type="button">Start Tour</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    @* If Intro.js is already included in _Layout, you can remove these two lines *@
+    <script src="https://unpkg.com/intro.js/minified/intro.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/intro.js/minified/introjs.min.css" />
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            const startBtn = document.getElementById('startCreateTour');
+
+            function runTour() {
+                if (typeof introJs !== 'function') {
+                    setTimeout(runTour, 150);
+                    return;
+                }
+                introJs().setOptions({
+                    showStepNumbers: false,
+                    exitOnOverlayClick: true,
+                    steps: [
+                        { element: document.querySelector('h3[data-intro]'), intro: 'Use this form to submit an issue to your municipality.' },
+                        { element: '#grpTitle',  intro: 'Give your issue a short, clear title.' },
+                        { element: '#grpLoc',    intro: 'Provide a precise location.' },
+                        { element: '#grpCat',    intro: 'Choose the best category.' },
+                        { element: '#grpDesc',   intro: 'Describe what happened and where.' },
+                        { element: '#grpAttach', intro: 'Attach photos or documents to support your report.' },
+                        { element: '#btnSubmit', intro: 'Submit your report to the municipality.' }
+                    ]
+                }).start();
+            }
+
+            if (startBtn) startBtn.addEventListener('click', runTour);
+        })();
+    </script>
+}

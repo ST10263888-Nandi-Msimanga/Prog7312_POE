@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+/* ========= Board layout ========= */
+.board{
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffffcc;
+  backdrop-filter: saturate(120%) blur(2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.05);
+  overflow: hidden;
+}
+.board-header{
+  padding: 14px 16px;
+  border-bottom: 1px solid #eef0f2;
+  background: linear-gradient(180deg,#f9fbff, #f6f8fc);
+}
+.board-cards{
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+  gap: 14px;
+  padding: 16px;
+}
+
+/* ========= Board cards ========= */
+.board-card{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 140px;
+  border: 1px solid #e6e8ee;
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.board-card__head{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 8px 14px;
+  border-bottom: 1px dashed #edf0f5;
+  font-weight: 600;
+}
+.board-card__head i{
+  font-size: 1.1rem;
+  color: #2b79ff;
+}
+.board-card__body{
+  padding: 12px 14px 16px 14px;
+  color: #4b5563;
+  flex: 1;
+}
+
+/* hover/focus for active card */
+.board-card--action:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0,0,0,.10);
+  border-color: #d7e3ff;
+}
+.board-card--action:focus-visible{
+  outline: none;
+  box-shadow: 0 12px 28px rgba(0,0,0,.10), 0 0 0 3px rgba(37,140,251,.28);
+}
+
+/* disabled look */
+.board-card--disabled{
+  opacity: .55;
+  cursor: not-allowed;
+}
+.board-card--disabled .board-card__head i{ color:#94a3b8; }
+
+/* little pill in corner */
+.chip{
+  position: absolute; top: 10px; right: 10px;
+  padding: 3px 8px;
+  font-size: .72rem;
+  border: 1px solid #e5e7eb;
+  background: #f7f8fa;
+  border-radius: 999px;
+  color: #4b5563;
+}
+
+/* tour button */
+.btn-tour {
+  border: 1px solid #1f2937;
+  background: #111827;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn-tour:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.12); background:#0b1220; }
+.btn-tour:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37,140,251,.28); }
+</style>
+
+<section class="hero">
+    <div class="container py-5 text-center">
+        <h1 class="display-6 mb-2">Municipal Services</h1>
+        <p class="text-body-secondary mb-0">
+            Report local issues quickly. Events and request status are coming soon.
+        </p>
+    </div>
+</section>
+
+<div class="container">
+    
+
+        <div class="board-cards">
+            <a id="btnReport"
+               class="board-card board-card--action"
+               href="@Url.Action("Create","Issues")"
+               data-intro="Start here to report a new issue.">
+                <div class="board-card__head">
+                    <i class="bi bi-flag-fill"></i>
+                    <span>Report Issues</span>
+                </div>
+                <div class="board-card__body">
+                    <p>Submit a new issue with location, category and attachments.</p>
+                </div>
+            </a>
+
+            <div id="btnEvents" class="board-card board-card--disabled"
+                 data-intro="Local Events & Announcements will be enabled later.">
+                <div class="board-card__head">
+                    <i class="bi bi-megaphone-fill"></i>
+                    <span>Local Events & Announcements</span>
+                </div>
+                <div class="board-card__body">
+                    <p>Coming soon</p>
+                </div>
+                <span class="chip">Disabled</span>
+            </div>
+
+            <div id="btnStatus" class="board-card board-card--disabled"
+                 data-intro="Service Request Status will be enabled later.">
+                <div class="board-card__head">
+                    <i class="bi bi-clipboard2-check-fill"></i>
+                    <span>Service Request Status</span>
+                </div>
+                <div class="board-card__body">
+                    <p>Coming soon</p>
+                </div>
+                <span class="chip">Disabled</span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-4">
+            <button class="btn-tour" id="startTour">
+                <i class="bi bi-magic"></i> Start Tour
+            </button>
+        </div>
+</div>
+
+@section Scripts{
+<script>
+    document.getElementById('startTour').addEventListener('click', function () {
+        introJs().setOptions({
+            steps: [
+                { element: '#btnReport', intro: 'Report a new municipal issue.' },
+                { element: '#btnEvents', intro: 'Events & announcements (disabled for now).' },
+                { element: '#btnStatus', intro: 'Track service requests (disabled for now).' }
+            ]
+        }).start();
+    });
+</script>
+}
